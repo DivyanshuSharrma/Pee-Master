@@ -32,14 +32,20 @@ jobs:
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "cmdline-tools;latest" >/dev/null 2>&1 || true
+          if [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+            yes | "$SDKMANAGER" --licenses >/dev/null || true
+          fi
           "$SDKMANAGER" "platform-tools" "platforms;android-37" \
             || "$SDKMANAGER" --channel=2 "platform-tools" "platforms;android-37" \
             || "$SDKMANAGER" --channel=3 "platform-tools" "platforms;android-37" \
             || true
           if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
-            echo "platforms;android-37 unavailable; falling back to android-36"
+            echo "platforms;android-37 unavailable; falling back to android-36 with suppressUnsupportedCompileSdk"
             "$SDKMANAGER" "platform-tools" "platforms;android-36"
             sed -i 's/compileSdkVersion = 37/compileSdkVersion = 36/; s/targetSdkVersion = 37/targetSdkVersion = 36/' android/variables.gradle
+            echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
           fi
 
       - name: Install dependencies
