@@ -13,12 +13,12 @@ export interface EconomyConfig {
 }
 
 export const ECONOMY_CONFIG: EconomyConfig = {
-  baseCompletionCoins: 25,
-  maxAccuracyBonusCoins: 20,
-  starBonusPerStar: 10,
-  maxStarBonusCoins: 30,
-  firstTryAttemptBonusCoins: 15,
+  baseCompletionCoins: 2,
+  maxAccuracyBonusCoins: 2,
+  starBonusPerStar: 1,
+  maxStarBonusCoins: 3,
+  firstTryAttemptBonusCoins: 2,
   fastAttemptMaxTries: 3,
-  fastAttemptBonusCoins: 5,
-  maxTotalLevelRewardCoins: 80
+  fastAttemptBonusCoins: 1,
+  maxTotalLevelRewardCoins: 8
 } as const;

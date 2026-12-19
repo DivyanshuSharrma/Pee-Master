@@ -12,11 +12,11 @@ describe('rewardCalculator', () => {
       attemptsUsed: 1,
       alreadyClaimed: false
     });
-    // 25 base + 20 acc + 30 stars + 15 first-try = 90 -> capped at 80
-    expect(perfect.baseCoins).toBe(25);
-    expect(perfect.accuracyBonus).toBe(20);
-    expect(perfect.starBonus).toBe(30);
-    expect(perfect.attemptBonus).toBe(15);
+    // 2 base + 2 acc + 3 stars + 2 first-try = 9 -> capped at 8
+    expect(perfect.baseCoins).toBe(2);
+    expect(perfect.accuracyBonus).toBe(2);
+    expect(perfect.starBonus).toBe(3);
+    expect(perfect.attemptBonus).toBe(2);
     expect(perfect.totalCoins).toBe(ECONOMY_CONFIG.maxTotalLevelRewardCoins);
     expect(Number.isInteger(perfect.totalCoins)).toBe(true);
 
@@ -28,8 +28,8 @@ describe('rewardCalculator', () => {
       attemptsUsed: 3,
       alreadyClaimed: false
     });
-    // 25 base + 10 acc + 20 stars + 5 fast = 60
-    expect(fastMultiTry.totalCoins).toBe(60);
+    // 2 base + 1 acc + 2 stars + 1 fast = 6
+    expect(fastMultiTry.totalCoins).toBe(6);
   });
 
   it('returns zero coins for misses, already-claimed completions, and clamps bad inputs', () => {

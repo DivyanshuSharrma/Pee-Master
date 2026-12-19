@@ -36,8 +36,8 @@ describe('transactionEngine & atomic purchases', () => {
       '2026-12-19T06:00:00.000Z',
       111
     );
-    expect(first.result.breakdown.totalCoins).toBe(80);
-    expect(first.result.newWalletBalance).toBe(80);
+    expect(first.result.breakdown.totalCoins).toBe(8);
+    expect(first.result.newWalletBalance).toBe(8);
 
     const duplicate = executeRewardGrantTransaction(
       first.nextRecord,
@@ -48,7 +48,7 @@ describe('transactionEngine & atomic purchases', () => {
     );
     expect(duplicate.result.breakdown.alreadyClaimed).toBe(true);
     expect(duplicate.result.breakdown.totalCoins).toBe(0);
-    expect(duplicate.result.newWalletBalance).toBe(80);
+    expect(duplicate.result.newWalletBalance).toBe(8);
   });
 
   it('validates purchase preconditions and rolls back on failure', () => {
@@ -70,7 +70,7 @@ describe('transactionEngine & atomic purchases', () => {
 
     const bought = executeCharacterPurchaseTransaction(rich, 'chill-lou', '2026-12-19T06:01:00.000Z');
     expect(bought.result.ok).toBe(true);
-    expect(bought.result.remainingCoins).toBe(40);
+    expect(bought.result.remainingCoins).toBe(3);
     expect(bought.nextRecord.unlockedCharacterIds).toContain('chill-lou');
 
     const dup = executeCharacterPurchaseTransaction(bought.nextRecord, 'chill-lou', '2026-12-19T06:02:00.000Z');
@@ -91,7 +91,7 @@ describe('transactionEngine & atomic purchases', () => {
       updatedAtIso: '2026-12-19T06:00:00.000Z',
       lastVisitedLevel: 1,
       soundMuted: false,
-      coinBalance: 50,
+      coinBalance: 8,
       unlockedCharacterIds: [DEFAULT_CHARACTER_ID],
       selectedCharacterId: DEFAULT_CHARACTER_ID,
       claimedRewardIds: []
@@ -107,7 +107,7 @@ describe('transactionEngine & atomic purchases', () => {
     expect(p1.ok).toBe(true);
     expect(p2.ok).toBe(false);
     expect(p2.reason).toBe('already_unlocked');
-    expect(service.getSnapshot().coinBalance).toBe(10);
+    expect(service.getSnapshot().coinBalance).toBe(3);
 
     // Also verify recordLevelCompletion + selectCharacter through ProgressService
     const grant = await service.recordLevelCompletion(
@@ -117,7 +117,7 @@ describe('transactionEngine & atomic purchases', () => {
       777
     );
     expect(grant.breakdown.totalCoins).toBeGreaterThan(0);
-    expect(grant.newWalletBalance).toBe(10 + grant.breakdown.totalCoins);
+    expect(grant.newWalletBalance).toBe(3 + grant.breakdown.totalCoins);
 
     const sel = await service.selectCharacter(DEFAULT_CHARACTER_ID);
     expect(sel.ok).toBe(true);

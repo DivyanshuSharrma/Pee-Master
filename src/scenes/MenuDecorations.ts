@@ -65,13 +65,13 @@ export function renderMenuBathroomExtras(scene: Phaser.Scene): void {
   g.fillEllipse(1154, 410, 74, 116);
   g.strokeEllipse(1154, 410, 74, 116);
 
-  // Sage green bathmat on floor
+  // Sage green bathmat on floor (clear of bottom Levels button)
   g.fillStyle(0x84a282, 1);
-  g.fillRoundedRect(796, 636, 290, 44, 14);
-  g.strokeRoundedRect(796, 636, 290, 44, 14);
+  g.fillRoundedRect(420, 636, 260, 44, 14);
+  g.strokeRoundedRect(420, 636, 260, 44, 14);
   g.fillStyle(0xb8cfb3, 1);
-  g.fillRoundedRect(804, 630, 274, 34, 12);
-  g.strokeRoundedRect(804, 630, 274, 34, 12);
+  g.fillRoundedRect(428, 630, 244, 34, 12);
+  g.strokeRoundedRect(428, 630, 244, 34, 12);
 
   // Foreground corner potted leaves
   const fg = scene.add.graphics().setDepth(18);

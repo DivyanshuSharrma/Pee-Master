@@ -49,7 +49,7 @@ test.describe('Phase 3 Progression & Character Unlocks', () => {
     const firstWin = await page.evaluate(() => window.__PEE_MASTER_GAME__);
     const earnedFirst = firstWin?.lastEarnedCoins ?? 0;
     const walletAfterWin = firstWin?.coinBalance ?? 0;
-    expect(earnedFirst).toBeGreaterThanOrEqual(40);
+    expect(earnedFirst).toBeGreaterThanOrEqual(4);
     expect(walletAfterWin).toBe(earnedFirst);
 
     await page.screenshot({ path: 'test-results/screenshots/result-reward-1280x720.png' });
@@ -73,13 +73,13 @@ test.describe('Phase 3 Progression & Character Unlocks', () => {
       () => window.__PEE_MASTER_GAME__?.scene === 'characters' && window.__PEE_MASTER_GAME__.coinBalance > 0
     );
 
-    // Purchase Chill Lou (cost 40)
+    // Purchase Chill Lou (cost 5)
     await page.mouse.click(148 + 246, 390 + 134);
     await page.waitForFunction(
       () => window.__PEE_MASTER_GAME__?.selectedCharacterId === 'chill-lou'
     );
     const afterPurchase = await page.evaluate(() => window.__PEE_MASTER_GAME__);
-    expect(afterPurchase?.coinBalance).toBe(walletAfterWin - 40);
+    expect(afterPurchase?.coinBalance).toBe(walletAfterWin - 5);
     expect(afterPurchase?.unlockedCharacterIds).toContain('chill-lou');
 
     await page.screenshot({ path: 'test-results/screenshots/characters-1280x720.png' });
@@ -92,7 +92,7 @@ test.describe('Phase 3 Progression & Character Unlocks', () => {
         window.__PEE_MASTER_GAME__.selectedCharacterId === 'chill-lou'
     );
     const persisted = await page.evaluate(() => window.__PEE_MASTER_GAME__);
-    expect(persisted?.coinBalance).toBe(walletAfterWin - 40);
+    expect(persisted?.coinBalance).toBe(walletAfterWin - 5);
     expect(errors).toEqual([]);
   });
 });

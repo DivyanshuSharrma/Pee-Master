@@ -46,7 +46,7 @@ export const CHARACTER_CATALOG: readonly CharacterDefinition[] = [
     id: 'chill-lou',
     name: 'Chill Lou',
     tagline: 'Cool under pressure',
-    costCoins: 40,
+    costCoins: 5,
     isDefault: false,
     palette: {
       hair: 0x2a1d17,
@@ -62,7 +62,7 @@ export const CHARACTER_CATALOG: readonly CharacterDefinition[] = [
     id: 'captain-flush',
     name: 'Capt. Flush',
     tagline: 'Defender of porcelain',
-    costCoins: 80,
+    costCoins: 10,
     isDefault: false,
     palette: {
       hair: 0x8c4a27,
@@ -78,7 +78,7 @@ export const CHARACTER_CATALOG: readonly CharacterDefinition[] = [
     id: 'disco-ray',
     name: 'Disco Ray',
     tagline: 'Groovy golden arc',
-    costCoins: 120,
+    costCoins: 15,
     isDefault: false,
     palette: {
       hair: 0x3b2314,
@@ -94,7 +94,7 @@ export const CHARACTER_CATALOG: readonly CharacterDefinition[] = [
     id: 'prof-fizz',
     name: 'Prof. Fizz',
     tagline: 'Calculated trajectories',
-    costCoins: 160,
+    costCoins: 20,
     isDefault: false,
     palette: {
       hair: 0xe6e0dc,

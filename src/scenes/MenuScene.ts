@@ -117,6 +117,22 @@ export class MenuScene extends Phaser.Scene {
       isReducedMotion: () => activeReducedMotion
     });
 
+    createMenuPillButton(this, {
+      x: 870,
+      y: 622,
+      width: 284,
+      height: 50,
+      fillColor: 0xfefaf3,
+      highlightColor: 0xffffff,
+      label: 'Levels',
+      fontSize: '22px',
+      textColor: '#2a1d17',
+      onClick: () => {
+        this.scene.start('LevelsScene');
+      },
+      isReducedMotion: () => activeReducedMotion
+    });
+
     const { statusText, progressFill, walletText } = renderMenuTopPills(this);
 
     const muteBtn = createMenuPillButton(this, {
