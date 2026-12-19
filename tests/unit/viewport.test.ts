@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getCenteredCameraScroll } from '../../src/platform/sceneCamera';
 import { computeLandscapeViewport } from '../../src/platform/viewport';
 
 describe('computeLandscapeViewport', () => {
@@ -41,5 +42,11 @@ describe('computeLandscapeViewport', () => {
     expect(() => computeLandscapeViewport(1280, -1, 1280, 720)).toThrow(RangeError);
     expect(() => computeLandscapeViewport(Number.NaN, 720, 1280, 720)).toThrow(RangeError);
     expect(() => computeLandscapeViewport(1280, 720, Number.POSITIVE_INFINITY, 720)).toThrow(RangeError);
+  });
+
+  it('centers the 1280x720 playfield camera on expanded ultrawide or tall viewports', () => {
+    expect(getCenteredCameraScroll(1280, 720)).toEqual({ scrollX: 0, scrollY: 0 });
+    expect(getCenteredCameraScroll(1600, 720)).toEqual({ scrollX: -160, scrollY: 0 });
+    expect(getCenteredCameraScroll(1280, 900)).toEqual({ scrollX: 0, scrollY: -90 });
   });
 });

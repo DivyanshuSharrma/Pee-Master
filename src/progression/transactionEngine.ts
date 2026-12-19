@@ -5,6 +5,7 @@ import { LEVEL_GEN_CONFIG } from '../levels/levelConfig';
 import type { AtomicMutationOutcome, Phase0SaveRecord } from '../platform/storageTypes';
 import {
   buildLevelRewardId,
+  calculateLevelJumpCost,
   calculateLevelReward,
   type RewardBreakdown,
   type RewardCalculationInput
@@ -31,6 +32,16 @@ export interface SelectCharacterResult {
 export interface RewardGrantResult {
   readonly breakdown: RewardBreakdown;
   readonly newWalletBalance: number;
+}
+
+export type LevelUnlockFailureReason = 'already_unlocked' | 'insufficient_funds';
+
+export interface LevelUnlockResult {
+  readonly ok: boolean;
+  readonly reason?: LevelUnlockFailureReason;
+  readonly targetLevelId: number;
+  readonly costCoins: number;
+  readonly remainingCoins: number;
 }
 
 export function createBaseRecord(
@@ -193,5 +204,62 @@ export function executeCharacterSelectTransaction(
       selectedCharacterId: characterId
     },
     result: { ok: true, characterId }
+  };
+}
+
+export function executeLevelUnlockTransaction(
+  current: Phase0SaveRecord | null,
+  targetLevelId: number,
+  nowIso: string
+): AtomicMutationOutcome<LevelUnlockResult> {
+  const base = createBaseRecord(current, nowIso);
+  const safeTarget = Math.max(1, Math.floor(Number.isFinite(targetLevelId) ? targetLevelId : 1));
+  const highestUnlocked = Math.max(1, base.highestUnlockedLevel ?? 1, base.lastVisitedLevel);
+  const wallet = Math.max(0, Math.floor(base.coinBalance ?? 0));
+
+  if (safeTarget <= highestUnlocked) {
+    return {
+      nextRecord: base,
+      result: {
+        ok: false,
+        reason: 'already_unlocked',
+        targetLevelId: safeTarget,
+        costCoins: 0,
+        remainingCoins: wallet
+      }
+    };
+  }
+
+  const costCoins = calculateLevelJumpCost(safeTarget, highestUnlocked);
+  if (wallet < costCoins) {
+    return {
+      nextRecord: base,
+      result: {
+        ok: false,
+        reason: 'insufficient_funds',
+        targetLevelId: safeTarget,
+        costCoins,
+        remainingCoins: wallet
+      }
+    };
+  }
+
+  const remainingCoins = wallet - costCoins;
+  const nextRecord: Phase0SaveRecord = {
+    ...base,
+    updatedAtIso: nowIso,
+    coinBalance: remainingCoins,
+    highestUnlockedLevel: safeTarget,
+    lastVisitedLevel: safeTarget
+  };
+
+  return {
+    nextRecord,
+    result: {
+      ok: true,
+      targetLevelId: safeTarget,
+      costCoins,
+      remainingCoins
+    }
   };
 }

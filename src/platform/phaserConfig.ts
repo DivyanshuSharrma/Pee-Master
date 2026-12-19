@@ -13,7 +13,7 @@ export function createPhaserConfig(parentId: string): Phaser.Types.Core.GameConf
     height: APP_CONFIG.referenceHeight,
     backgroundColor: APP_CONFIG.palette.backgroundCream,
     scale: {
-      mode: Phaser.Scale.FIT,
+      mode: Phaser.Scale.EXPAND,
       autoCenter: Phaser.Scale.CENTER_BOTH
     },
     scene: [MenuScene, GameScene, CharactersScene, LevelsScene]

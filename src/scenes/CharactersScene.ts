@@ -3,6 +3,7 @@ import { SoundEffects } from '../audio/soundEffects';
 import { CHARACTER_CATALOG } from '../characters/characterCatalog';
 import { preloadCharacterSprites } from '../characters/characterSprites';
 import { IndexedDbStorageAdapter } from '../platform/indexedDbStorage';
+import { bindCenteredPlayfieldCamera } from '../platform/sceneCamera';
 import { ProgressService } from '../progression/progressService';
 import { createCharacterCard, type CharacterCardWidgets } from '../ui/CharacterCard';
 import { attachButtonFeedback } from '../ui/uiFeedback';
@@ -28,6 +29,7 @@ export class CharactersScene extends Phaser.Scene {
   }
 
   create(): void {
+    bindCenteredPlayfieldCamera(this);
     this.isDisposed = false;
     this.isLoaded = false;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {

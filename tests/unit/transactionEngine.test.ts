@@ -5,6 +5,7 @@ import { ProgressService } from '../../src/progression/progressService';
 import {
   executeCharacterPurchaseTransaction,
   executeCharacterSelectTransaction,
+  executeLevelUnlockTransaction,
   executeRewardGrantTransaction
 } from '../../src/progression/transactionEngine';
 
@@ -83,6 +84,37 @@ describe('transactionEngine & atomic purchases', () => {
     const selOk = executeCharacterSelectTransaction(bought.nextRecord, DEFAULT_CHARACTER_ID, '2026-12-19T06:03:00.000Z');
     expect(selOk.result.ok).toBe(true);
     expect(selOk.nextRecord.selectedCharacterId).toBe(DEFAULT_CHARACTER_ID);
+  });
+
+  it('unlocks locked levels atomically with coins and rejects invalid jumps', async () => {
+    const already = executeLevelUnlockTransaction(null, 1, '2026-12-19T06:00:00.000Z');
+    expect(already.result.ok).toBe(false);
+    expect(already.result.reason).toBe('already_unlocked');
+
+    const poor = executeLevelUnlockTransaction(null, 3, '2026-12-19T06:00:00.000Z');
+    expect(poor.result.ok).toBe(false);
+    expect(poor.result.reason).toBe('insufficient_funds');
+    expect(poor.result.costCoins).toBe(6);
+
+    const adapter = createSerializedTestStorage({
+      schemaVersion: 3,
+      updatedAtIso: '2026-12-19T06:00:00.000Z',
+      lastVisitedLevel: 1,
+      highestUnlockedLevel: 1,
+      soundMuted: false,
+      coinBalance: 10,
+      unlockedCharacterIds: [DEFAULT_CHARACTER_ID],
+      selectedCharacterId: DEFAULT_CHARACTER_ID,
+      claimedRewardIds: []
+    });
+    const service = new ProgressService(adapter);
+    await service.load();
+    const res = await service.unlockLevel(3, '2026-12-19T06:01:00.000Z');
+    expect(res.ok).toBe(true);
+    expect(res.costCoins).toBe(6);
+    expect(res.remainingCoins).toBe(4);
+    expect(service.getSnapshot().highestUnlockedLevel).toBe(3);
+    expect(service.getSnapshot().coinBalance).toBe(4);
   });
 
   it('prevents double-spend across concurrent purchaseCharacter calls', async () => {

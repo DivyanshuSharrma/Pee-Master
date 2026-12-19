@@ -4,6 +4,7 @@ import { preloadCharacterSprites } from '../characters/characterSprites';
 import { GAMEPLAY_CONFIG } from '../config/gameplayConfig';
 import { LEVEL_1 } from '../levels/level1';
 import { IndexedDbStorageAdapter } from '../platform/indexedDbStorage';
+import { bindCenteredPlayfieldCamera } from '../platform/sceneCamera';
 import { ProgressService } from '../progression/progressService';
 import { renderBathroomBackdrop } from './BathroomBackdrop';
 import { buildCartoonCharacter } from './CharacterAndToilet';
@@ -54,6 +55,7 @@ export class MenuScene extends Phaser.Scene {
   }
 
   create(): void {
+    bindCenteredPlayfieldCamera(this);
     renderBathroomBackdrop(this);
     renderMenuBathroomExtras(this);
 

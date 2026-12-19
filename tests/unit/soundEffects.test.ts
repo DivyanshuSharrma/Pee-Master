@@ -33,11 +33,36 @@ describe('SoundEffects', () => {
     class FakeAudioContext {
       state = 'suspended';
       currentTime = 1;
+      sampleRate = 44100;
       destination = {};
       resume(): Promise<void> {
         resumed = true;
         this.state = 'running';
         return Promise.resolve();
+      }
+      createDynamicsCompressor() {
+        return { connect: () => undefined };
+      }
+      createBuffer(channels: number, length: number) {
+        return { getChannelData: () => new Float32Array(channels * length) };
+      }
+      createBufferSource() {
+        return {
+          buffer: null as unknown,
+          loop: false,
+          connect: () => undefined,
+          start: () => { starts += 1; },
+          stop: () => { stops += 1; },
+          disconnect: () => undefined
+        };
+      }
+      createBiquadFilter() {
+        return {
+          type: 'bandpass',
+          frequency: { setValueAtTime: () => undefined },
+          Q: { setValueAtTime: () => undefined },
+          connect: () => undefined
+        };
       }
       createOscillator() {
         return {
@@ -55,7 +80,8 @@ describe('SoundEffects', () => {
       createGain() {
         return {
           gain: { setValueAtTime: () => undefined, exponentialRampToValueAtTime: () => undefined },
-          connect: () => undefined
+          connect: () => undefined,
+          disconnect: () => undefined
         };
       }
     }
@@ -65,15 +91,20 @@ describe('SoundEffects', () => {
     const sfx = new SoundEffects();
     sfx.playClick();
     sfx.playLaunch();
+    sfx.startWaterJet();
+    sfx.startWaterJet();
+    sfx.stopWaterJet();
     sfx.playBounce();
     sfx.playObstacleHit();
     sfx.playSplashSuccess();
     sfx.playMissBonk();
     sfx.playCoinChime();
     sfx.playUnlockFanfare();
+    sfx.startWaterJet();
+    sfx.setMuted(true);
 
     expect(resumed).toBe(true);
-    expect(starts).toBe(13);
-    expect(stops).toBe(13);
+    expect(starts).toBe(15);
+    expect(stops).toBe(15);
   });
 });

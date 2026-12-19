@@ -85,3 +85,20 @@ export function calculateLevelReward(
     alreadyClaimed: false
   };
 }
+
+/**
+ * Pure, deterministic integer coin cost to jump ahead and unlock a locked level.
+ */
+export function calculateLevelJumpCost(
+  targetLevelId: number,
+  highestUnlockedLevel: number,
+  config: EconomyConfig = ECONOMY_CONFIG
+): number {
+  const safeTarget = clampInt(targetLevelId, 1, Number.MAX_SAFE_INTEGER);
+  const safeHighest = clampInt(highestUnlockedLevel, 1, Number.MAX_SAFE_INTEGER);
+  if (safeTarget <= safeHighest) {
+    return 0;
+  }
+  const stepsAhead = safeTarget - safeHighest;
+  return Math.min(config.maxLevelJumpCoinCost, Math.max(0, stepsAhead * config.levelJumpCoinCostPerStep));
+}

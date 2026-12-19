@@ -2,7 +2,9 @@ import Phaser from 'phaser';
 import { SoundEffects } from '../audio/soundEffects';
 import { DEFAULT_CHARACTER_ID } from '../characters/characterCatalog';
 import { IndexedDbStorageAdapter } from '../platform/indexedDbStorage';
+import { bindCenteredPlayfieldCamera } from '../platform/sceneCamera';
 import { ProgressService } from '../progression/progressService';
+import { calculateLevelJumpCost } from '../progression/rewardCalculator';
 import { attachButtonFeedback } from '../ui/uiFeedback';
 import { drawStarIcon } from '../ui/vectorIcons';
 import { renderBathroomBackdrop } from './BathroomBackdrop';
@@ -18,6 +20,8 @@ export class LevelsScene extends Phaser.Scene {
   private readonly sfx = new SoundEffects();
   private gridContainer!: Phaser.GameObjects.Container;
   private pageLabel!: Phaser.GameObjects.Text;
+  private walletText!: Phaser.GameObjects.Text;
+  private feedbackText!: Phaser.GameObjects.Text;
   private pageIndex = 0;
   private isDisposed = false;
 
@@ -26,6 +30,7 @@ export class LevelsScene extends Phaser.Scene {
   }
 
   create(): void {
+    bindCenteredPlayfieldCamera(this);
     this.isDisposed = false;
     this.pageIndex = 0;
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -48,7 +53,8 @@ export class LevelsScene extends Phaser.Scene {
           return;
         }
         this.sfx.setMuted(snap.soundMuted);
-        this.pageIndex = Math.floor((Math.max(1, snap.lastVisitedLevel) - 1) / LEVELS_PER_PAGE);
+        const highestUnlocked = Math.max(1, snap.highestUnlockedLevel, snap.lastVisitedLevel);
+        this.pageIndex = Math.floor((highestUnlocked - 1) / LEVELS_PER_PAGE);
         this.renderPage();
       })
       .catch((err: unknown) => {
@@ -65,6 +71,8 @@ export class LevelsScene extends Phaser.Scene {
     g.fillStyle(0xfefaf3, 1);
     g.fillRoundedRect(500, 18, 280, 56, 28);
     g.strokeRoundedRect(500, 18, 280, 56, 28);
+    g.fillRoundedRect(1070, 21, 180, 50, 25);
+    g.strokeRoundedRect(1070, 21, 180, 50, 25);
 
     const backHit = this.add.rectangle(96, 46, 132, 50, 0x000000, 0).setInteractive({ useHandCursor: true });
     this.add
@@ -86,6 +94,24 @@ export class LevelsScene extends Phaser.Scene {
         fontSize: '26px',
         fontStyle: 'bold',
         color: '#2a1d17'
+      })
+      .setOrigin(0.5);
+
+    this.walletText = this.add
+      .text(1160, 46, 'Coins: 0', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '20px',
+        fontStyle: 'bold',
+        color: '#2a1d17'
+      })
+      .setOrigin(0.5);
+
+    this.feedbackText = this.add
+      .text(640, 88, '', {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize: '16px',
+        fontStyle: 'bold',
+        color: '#9c2d41'
       })
       .setOrigin(0.5);
 
@@ -127,7 +153,8 @@ export class LevelsScene extends Phaser.Scene {
   private renderPage(): void {
     this.gridContainer.removeAll(true);
     const snap = this.progress.getSnapshot();
-    const maxUnlocked = Math.max(1, snap.lastVisitedLevel);
+    const maxUnlocked = Math.max(1, snap.highestUnlockedLevel, snap.lastVisitedLevel);
+    this.walletText.setText(`Coins: ${String(snap.coinBalance)}`);
     const startLevel = this.pageIndex * LEVELS_PER_PAGE + 1;
     this.pageLabel.setText(`Levels ${String(startLevel)}–${String(startLevel + LEVELS_PER_PAGE - 1)}`);
 
@@ -146,7 +173,11 @@ export class LevelsScene extends Phaser.Scene {
       const unlocked = levelId <= maxUnlocked;
       const isCurrent = levelId === maxUnlocked;
       const stars = this.progress.getBestStarsForLevel(levelId);
-      this.buildLevelBox(x, y, levelId, unlocked, isCurrent, stars, snap.selectedCharacterId, snap.reducedMotion, snap.levelSeeds[String(levelId)]);
+      const jumpCost = unlocked ? 0 : calculateLevelJumpCost(levelId, maxUnlocked);
+      this.buildLevelBox(
+        x, y, levelId, unlocked, isCurrent, stars, jumpCost, snap.coinBalance,
+        snap.selectedCharacterId, snap.reducedMotion, snap.levelSeeds[String(levelId)]
+      );
     }
   }
 
@@ -157,6 +188,8 @@ export class LevelsScene extends Phaser.Scene {
     unlocked: boolean,
     isCurrent: boolean,
     stars: number,
+    jumpCost: number,
+    coinBalance: number,
     characterId: string,
     reducedMotion: boolean,
     seed: number | undefined
@@ -207,17 +240,55 @@ export class LevelsScene extends Phaser.Scene {
       hit.on('pointerdown', () => { box.emit('pointerdown'); });
       hit.on('pointerup', () => { box.emit('pointerup'); });
     } else {
+      const canAfford = coinBalance >= jumpCost;
       const lockText = this.add
-        .text(0, 32, 'Locked', {
+        .text(0, 32, `Unlock • ${String(jumpCost)}`, {
           fontFamily: 'system-ui, sans-serif',
           fontSize: '15px',
           fontStyle: 'bold',
-          color: '#8c7368'
+          color: canAfford ? '#7a5200' : '#8c7368'
         })
         .setOrigin(0.5);
-      box.add(lockText);
+      const hit = this.add.rectangle(0, 0, 152, 132, 0x000000, 0).setInteractive({ useHandCursor: true });
+      box.add([lockText, hit]);
+      attachButtonFeedback(this, box, () => {
+        void this.handleUnlockLevel(levelId, characterId, reducedMotion, seed);
+      });
+      hit.on('pointerover', () => { box.emit('pointerover'); });
+      hit.on('pointerout', () => { box.emit('pointerout'); });
+      hit.on('pointerdown', () => { box.emit('pointerdown'); });
+      hit.on('pointerup', () => { box.emit('pointerup'); });
     }
 
     this.gridContainer.add(box);
+  }
+
+  private async handleUnlockLevel(
+    levelId: number,
+    characterId: string,
+    reducedMotion: boolean,
+    seed: number | undefined
+  ): Promise<void> {
+    const res = await this.progress.unlockLevel(levelId);
+    if (this.isDisposed || !this.sys.isActive()) {
+      return;
+    }
+    if (res.ok) {
+      this.sfx.playUnlockFanfare();
+      this.scene.start('GameScene', {
+        levelId,
+        characterId: characterId || DEFAULT_CHARACTER_ID,
+        reducedMotion,
+        ...(seed === undefined ? {} : { seed })
+      });
+      return;
+    }
+    this.sfx.playMissBonk();
+    this.feedbackText.setText(
+      res.reason === 'insufficient_funds'
+        ? `Need ${String(res.costCoins)} Coins to jump to Level ${String(levelId)}!`
+        : `Level ${String(levelId)} is already unlocked.`
+    );
+    this.renderPage();
   }
 }

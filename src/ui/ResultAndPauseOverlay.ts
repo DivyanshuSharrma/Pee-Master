@@ -15,6 +15,7 @@ export interface OverlayCallbacks {
   readonly onRestart: () => void;
   readonly onNextLevel: () => void;
   readonly onHome: () => void;
+  readonly onCoinTick?: (() => void) | undefined;
 }
 
 const OUTLINE = 0x6d564c;
@@ -24,6 +25,7 @@ const OUTLINE = 0x6d564c;
  */
 export class ResultAndPauseOverlay {
   private readonly scene: Phaser.Scene;
+  private readonly onCoinTick: (() => void) | undefined;
   private readonly container: Phaser.GameObjects.Container;
   private readonly cardGroup: Phaser.GameObjects.Container;
   private readonly titleText: Phaser.GameObjects.Text;
@@ -38,8 +40,9 @@ export class ResultAndPauseOverlay {
 
   constructor(scene: Phaser.Scene, callbacks: OverlayCallbacks) {
     this.scene = scene;
+    this.onCoinTick = callbacks.onCoinTick;
     this.container = scene.add.container(640, 360).setDepth(50).setVisible(false);
-    const backdrop = scene.add.rectangle(0, 0, 1280, 720, OUTLINE, 0.55).setInteractive();
+    const backdrop = scene.add.rectangle(0, 0, 2400, 1200, OUTLINE, 0.55).setInteractive();
 
     this.cardGroup = scene.add.container(0, 0);
     const cardG = scene.add.graphics();
@@ -226,6 +229,7 @@ export class ResultAndPauseOverlay {
       return;
     }
     const counter = { val: 0 };
+    let lastTicked = 0;
     this.detailText.setText(formatText(0));
     this.scene.tweens.add({
       targets: counter,
@@ -233,7 +237,14 @@ export class ResultAndPauseOverlay {
       duration: ANIMATION_CONFIG.coinCountUpMs,
       ease: 'Quad.easeOut',
       onUpdate: () => {
-        if (this.mode === 'result-win') { this.detailText.setText(formatText(Math.round(counter.val))); }
+        if (this.mode === 'result-win') {
+          const rounded = Math.round(counter.val);
+          this.detailText.setText(formatText(rounded));
+          if (rounded > lastTicked) {
+            lastTicked = rounded;
+            this.onCoinTick?.();
+          }
+        }
       },
       onComplete: () => {
         if (this.mode === 'result-win') { this.detailText.setText(formatText(b.totalCoins)); }

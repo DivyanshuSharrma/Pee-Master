@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ECONOMY_CONFIG } from '../../src/config/economyConfig';
-import { buildLevelRewardId, calculateLevelReward } from '../../src/progression/rewardCalculator';
+import { buildLevelRewardId, calculateLevelJumpCost, calculateLevelReward } from '../../src/progression/rewardCalculator';
 
 describe('rewardCalculator', () => {
   it('calculates deterministic integer coin breakdown within individual and total caps', () => {
@@ -67,5 +67,13 @@ describe('rewardCalculator', () => {
     expect(badInputs.attemptBonus).toBe(0);
     expect(badInputs.totalCoins).toBe(ECONOMY_CONFIG.baseCompletionCoins);
     expect(buildLevelRewardId(3)).toBe('level-clear:3');
+  });
+
+  it('calculates proportional capped coin cost for jumping to locked levels', () => {
+    expect(calculateLevelJumpCost(1, 1)).toBe(0);
+    expect(calculateLevelJumpCost(2, 5)).toBe(0);
+    expect(calculateLevelJumpCost(2, 1)).toBe(ECONOMY_CONFIG.levelJumpCoinCostPerStep);
+    expect(calculateLevelJumpCost(4, 1)).toBe(3 * ECONOMY_CONFIG.levelJumpCoinCostPerStep);
+    expect(calculateLevelJumpCost(99, 1)).toBe(ECONOMY_CONFIG.maxLevelJumpCoinCost);
   });
 });

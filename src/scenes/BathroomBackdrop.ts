@@ -8,29 +8,33 @@ import { GAMEPLAY_CONFIG } from '../config/gameplayConfig';
 export function renderBathroomBackdrop(scene: Phaser.Scene): void {
   const { referenceWidth: w, referenceHeight: h } = APP_CONFIG;
   const floorY = GAMEPLAY_CONFIG.floorY;
+  const bleedX = 480;
+  const bleedY = 240;
+  const totalW = w + bleedX * 2;
+  const totalH = h + bleedY * 2;
   const g = scene.add.graphics();
 
-  // Warm cream wall & tiled floor
+  // Warm cream wall & tiled floor extending beyond 16:9 for edge-to-edge ultra-wide screens
   g.fillStyle(0xfdf2e9, 1);
-  g.fillRect(0, 0, w, floorY);
+  g.fillRect(-bleedX, -bleedY, totalW, floorY + bleedY);
   g.fillStyle(0xf8dfd0, 1);
-  g.fillRect(0, floorY, w, h - floorY);
+  g.fillRect(-bleedX, floorY, totalW, totalH - floorY);
 
   // Wall tile grid
   g.lineStyle(2, 0xf2dfd3, 0.85);
-  for (let x = 0; x <= w; x += 80) {
-    g.lineBetween(x, 0, x, floorY);
+  for (let x = -bleedX; x <= w + bleedX; x += 80) {
+    g.lineBetween(x, -bleedY, x, floorY);
   }
-  for (let y = 0; y <= floorY; y += 75) {
-    g.lineBetween(0, y, w, y);
+  for (let y = -bleedY; y <= floorY; y += 75) {
+    g.lineBetween(-bleedX, y, w + bleedX, y);
   }
 
   // Floor tile grid & baseboard
   g.fillStyle(0xe8c7b3, 1);
-  g.fillRect(0, floorY - 8, w, 10);
+  g.fillRect(-bleedX, floorY - 8, totalW, 10);
   g.lineStyle(2, 0xe8c7b3, 0.8);
-  for (let x = 0; x <= w; x += 120) {
-    g.lineBetween(x, floorY, x, h);
+  for (let x = -bleedX; x <= w + bleedX; x += 120) {
+    g.lineBetween(x, floorY, x, h + bleedY);
   }
 
   // Window with sky & vine

@@ -6,6 +6,7 @@ import { preloadCharacterSprites } from '../characters/characterSprites';
 import type { GameFlowState, LevelDefinition, StarRating, Vec2 } from '../core/levelTypes';
 import { defaultLevelGenerator } from '../levels/levelGenerator';
 import { IndexedDbStorageAdapter } from '../platform/indexedDbStorage';
+import { bindCenteredPlayfieldCamera } from '../platform/sceneCamera';
 import { ProgressService } from '../progression/progressService';
 import { createDefaultAimState, nudgeAimAngle, nudgeAimPressure, setAimAngle, setAimPressure, type AimState } from '../simulation/aimControls';
 import { createProjectileState, evaluateAttemptOutcome, simulateTrajectoryPreview, type ProjectileState } from '../simulation/physicsSim';
@@ -17,7 +18,7 @@ import { renderBathroomBackdrop } from './BathroomBackdrop';
 import { CameraFeel } from './CameraFeel';
 import { createPlayfieldActors, type PlayfieldActors } from './CharacterAndToilet';
 import { stepActiveFlight } from './flightStepper';
-import { bindGameInputAndLifecycle } from './gameInput';
+import { bindGameInputAndLifecycle, computeDragAim } from './gameInput';
 import { publishGameWindowState, startNextLevelScene, submitWinReward } from './gameStateBridge';
 import { SlapstickEffects } from './SlapstickEffects';
 import { StreamRenderer } from './StreamRenderer';
@@ -51,13 +52,10 @@ export class GameScene extends Phaser.Scene {
   private isDisposed = false;
   private attemptToken = 0;
 
-  constructor() {
-    super({ key: 'GameScene' });
-  }
+  constructor() { super({ key: 'GameScene' }); }
 
   init(data?: { levelId?: number; seed?: number; characterId?: string; reducedMotion?: boolean }): void {
-    const levelId = data?.levelId ?? 1;
-    this.currentLevel = defaultLevelGenerator.getLevel(levelId, data?.seed).level;
+    this.currentLevel = defaultLevelGenerator.getLevel(data?.levelId ?? 1, data?.seed).level;
     this.selectedCharacterId = data?.characterId ?? DEFAULT_CHARACTER_ID;
     this.reducedMotion = data?.reducedMotion ?? false;
   }
@@ -68,19 +66,10 @@ export class GameScene extends Phaser.Scene {
   }
 
   create(): void {
-    this.flowState = 'aiming';
-    this.attemptToken += 1;
-    this.aimState = createDefaultAimState();
-    this.attempts = 0;
-    this.bestStars = 0;
-    this.lastHit = null;
-    this.lastEarnedCoins = 0;
-    this.resetFlightBuffers();
-    this.userMutatedMute = false;
-    this.userWonThisSession = false;
-    this.isDisposed = false;
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.isDisposed = true; });
-
+    this.flowState = 'aiming'; this.attemptToken += 1; this.aimState = createDefaultAimState();
+    this.attempts = 0; this.bestStars = 0; this.lastHit = null; this.lastEarnedCoins = 0;
+    this.resetFlightBuffers(); this.userMutatedMute = false; this.userWonThisSession = false; this.isDisposed = false;
+    bindCenteredPlayfieldCamera(this);
     renderBathroomBackdrop(this);
     this.actors = createPlayfieldActors(this, this.currentLevel, this.selectedCharacterId, this.reducedMotion);
     this.cameraFeel = new CameraFeel(this, this.reducedMotion);
@@ -108,7 +97,8 @@ export class GameScene extends Phaser.Scene {
     });
     this.overlay = new ResultAndPauseOverlay(this, {
       onResume: () => { this.resumeFromPause(); }, onRestart: () => { this.restartAttempt(); },
-      onNextLevel: () => { this.advanceToNextLevel(); }, onHome: () => { this.scene.start('MenuScene'); }
+      onNextLevel: () => { this.advanceToNextLevel(); }, onHome: () => { this.scene.start('MenuScene'); },
+      onCoinTick: () => { this.sfx.playCoinChime(); }
     });
 
     bindGameInputAndLifecycle(this, {
@@ -117,6 +107,8 @@ export class GameScene extends Phaser.Scene {
       onShoot: () => { this.launchShot(); },
       onTogglePause: () => { this.togglePause(); },
       onRestart: () => { this.restartAttempt(); },
+      onAimDrag: (wx, wy) => { this.applyAim(computeDragAim(this.aimState, this.currentLevel.spawnOrigin, wx, wy)); },
+      onShutdown: () => { this.isDisposed = true; this.sfx.stopWaterJet(); },
       onBackgroundPause: () => {
         if (this.flowState === 'aiming' || this.flowState === 'resolving') { this.togglePause(); }
       }
@@ -189,6 +181,7 @@ export class GameScene extends Phaser.Scene {
     this.hud.setInteractiveEnabled(false);
     this.actors.onShoot();
     this.sfx.playLaunch();
+    this.sfx.startWaterJet();
     this.slapstick.trigger('launch_squirt', this.currentLevel.spawnOrigin);
     this.syncHudAndWindow();
   }
@@ -196,6 +189,7 @@ export class GameScene extends Phaser.Scene {
   private finishAttempt(impactPoint: Vec2, collisionKind: 'target' | 'blocker' | 'floor' | 'bounds', elapsedSec: number): void {
     this.activeProjectile = null;
     this.anticipationRemainingMs = 0;
+    this.sfx.stopWaterJet();
     this.cameraFeel.triggerHitStop();
     const outcome = evaluateAttemptOutcome(impactPoint, this.currentLevel, elapsedSec, this.attempts, collisionKind);
     this.lastHit = outcome.hit;
@@ -233,6 +227,7 @@ export class GameScene extends Phaser.Scene {
   private togglePause(): void {
     if (this.flowState === 'aiming' || (this.flowState === 'resolving' && this.activeProjectile !== null)) {
       this.flowState = 'paused';
+      this.sfx.stopWaterJet();
       this.hud.setInteractiveEnabled(false);
       this.overlay.showPause();
       this.syncHudAndWindow();
@@ -244,12 +239,14 @@ export class GameScene extends Phaser.Scene {
     this.overlay.hide();
     this.accumulatorSec = 0;
     this.flowState = this.activeProjectile !== null ? 'resolving' : 'aiming';
+    if (this.flowState === 'resolving') { this.sfx.startWaterJet(); }
     this.hud.setInteractiveEnabled(this.flowState === 'aiming');
     this.syncHudAndWindow();
   }
 
   private restartAttempt(): void {
     this.overlay.hide();
+    this.sfx.stopWaterJet();
     this.streamRenderer.clearStream();
     this.resetFlightBuffers();
     this.flowState = 'aiming';

@@ -10,6 +10,8 @@ export interface EconomyConfig {
   readonly fastAttemptMaxTries: number;
   readonly fastAttemptBonusCoins: number;
   readonly maxTotalLevelRewardCoins: number;
+  readonly levelJumpCoinCostPerStep: number;
+  readonly maxLevelJumpCoinCost: number;
 }
 
 export const ECONOMY_CONFIG: EconomyConfig = {
@@ -20,5 +22,7 @@ export const ECONOMY_CONFIG: EconomyConfig = {
   firstTryAttemptBonusCoins: 2,
   fastAttemptMaxTries: 3,
   fastAttemptBonusCoins: 1,
-  maxTotalLevelRewardCoins: 8
+  maxTotalLevelRewardCoins: 8,
+  levelJumpCoinCostPerStep: 3,
+  maxLevelJumpCoinCost: 30
 } as const;

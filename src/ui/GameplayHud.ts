@@ -110,20 +110,8 @@ export class GameplayHud {
 
   updateAim(aim: AimState): void {
     this.currentAim = aim;
-    const angleRatio =
-      (aim.angleDeg - GAMEPLAY_CONFIG.angleMinDeg) /
-      (GAMEPLAY_CONFIG.angleMaxDeg - GAMEPLAY_CONFIG.angleMinDeg);
-    this.angleSlider.valueText.setText(`${String(aim.angleDeg)}°`);
-    this.angleSlider.fillRect.width = Math.max(12, this.angleSlider.trackWidth * angleRatio);
-    this.angleSlider.thumb.x = this.angleSlider.trackLeft + this.angleSlider.trackWidth * angleRatio;
-
-    const pressureRatio =
-      (aim.pressurePct - GAMEPLAY_CONFIG.pressureMinPct) /
-      (GAMEPLAY_CONFIG.pressureMaxPct - GAMEPLAY_CONFIG.pressureMinPct);
-    this.pressureSlider.valueText.setText(`${String(aim.pressurePct)}%`);
-    this.pressureSlider.fillRect.width = Math.max(12, this.pressureSlider.trackWidth * pressureRatio);
-    this.pressureSlider.thumb.x =
-      this.pressureSlider.trackLeft + this.pressureSlider.trackWidth * pressureRatio;
+    this.angleSlider.updateVisual(aim.angleDeg);
+    this.pressureSlider.updateVisual(aim.pressurePct);
   }
 
   updateStatus(attempts: number, bestStars: StarRating, muted: boolean, windAccelX = 0): void {

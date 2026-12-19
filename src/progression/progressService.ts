@@ -13,7 +13,9 @@ import {
   createBaseRecord,
   executeCharacterPurchaseTransaction,
   executeCharacterSelectTransaction,
+  executeLevelUnlockTransaction,
   executeRewardGrantTransaction,
+  type LevelUnlockResult,
   type PurchaseResult,
   type RewardGrantResult,
   type SelectCharacterResult
@@ -112,6 +114,15 @@ export class ProgressService {
   ): Promise<SelectCharacterResult> {
     return this.runAtomic((current) =>
       executeCharacterSelectTransaction(current, characterId, nowIso)
+    );
+  }
+
+  unlockLevel(
+    targetLevelId: number,
+    nowIso: string = new Date().toISOString()
+  ): Promise<LevelUnlockResult> {
+    return this.runAtomic((current) =>
+      executeLevelUnlockTransaction(current, targetLevelId, nowIso)
     );
   }
 
