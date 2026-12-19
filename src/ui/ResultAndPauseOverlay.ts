@@ -17,21 +17,21 @@ export interface OverlayCallbacks {
   readonly onHome: () => void;
 }
 
+const OUTLINE = 0x6d564c;
+
 /**
- * Modal overlay for Pause and Level Completion / Miss feedback with pop-in,
- * staggered star reveal, and animated coin count-up.
+ * Glossy rounded cartoon modal overlay for Pause and Level Completion / Miss feedback.
  */
 export class ResultAndPauseOverlay {
   private readonly scene: Phaser.Scene;
   private readonly container: Phaser.GameObjects.Container;
-  private readonly card: Phaser.GameObjects.Rectangle;
+  private readonly cardGroup: Phaser.GameObjects.Container;
   private readonly titleText: Phaser.GameObjects.Text;
   private readonly detailText: Phaser.GameObjects.Text;
   private readonly primaryBtnLabel: Phaser.GameObjects.Text;
-  private readonly restartBg: Phaser.GameObjects.Rectangle;
+  private readonly restartGroup: Phaser.GameObjects.Container;
   private readonly restartLabel: Phaser.GameObjects.Text;
-  private readonly homeBg: Phaser.GameObjects.Rectangle;
-  private readonly homeLabel: Phaser.GameObjects.Text;
+  private readonly homeGroup: Phaser.GameObjects.Container;
   private readonly starIcons: Phaser.GameObjects.Graphics[] = [];
   private mode: 'hidden' | 'pause' | 'result-win' | 'result-miss' = 'hidden';
   private reducedMotion = false;
@@ -39,108 +39,67 @@ export class ResultAndPauseOverlay {
   constructor(scene: Phaser.Scene, callbacks: OverlayCallbacks) {
     this.scene = scene;
     this.container = scene.add.container(640, 360).setDepth(50).setVisible(false);
+    const backdrop = scene.add.rectangle(0, 0, 1280, 720, OUTLINE, 0.55).setInteractive();
 
-    const backdrop = scene.add.rectangle(0, 0, 1280, 720, 0x2a1d17, 0.55).setInteractive();
-    this.card = scene.add.rectangle(0, 0, 540, 390, 0xfff8f2).setStrokeStyle(5, 0x2a1d17);
+    this.cardGroup = scene.add.container(0, 0);
+    const cardG = scene.add.graphics();
+    cardG.fillStyle(OUTLINE, 0.25);
+    cardG.fillRoundedRect(-270, -189, 540, 390, 28);
+    cardG.lineStyle(3, OUTLINE, 1);
+    cardG.fillStyle(0xfff8f2, 1);
+    cardG.fillRoundedRect(-270, -195, 540, 390, 28);
+    cardG.strokeRoundedRect(-270, -195, 540, 390, 28);
+    // Soft pink header strip + glossy highlight
+    cardG.fillStyle(0xf6e2e9, 1);
+    cardG.fillRoundedRect(-256, -183, 512, 64, 20);
+    cardG.fillStyle(0xffffff, 0.55);
+    cardG.fillRoundedRect(-248, -179, 496, 18, 9);
 
     this.titleText = scene.add
-      .text(0, -148, 'PAUSED', {
+      .text(0, -150, 'PAUSED', {
         fontFamily: 'system-ui, sans-serif',
-        fontSize: '36px',
+        fontSize: '34px',
         fontStyle: 'bold',
         color: '#2a1d17'
       })
       .setOrigin(0.5);
 
     for (let i = 0; i < 3; i += 1) {
-      const star = drawStarIcon(scene, -44 + i * 44, -104, 15, 0xc9b6ab).setVisible(false);
+      const star = drawStarIcon(scene, -44 + i * 44, -98, 15, 0xc9b6ab).setVisible(false);
       this.starIcons.push(star);
     }
 
     this.detailText = scene.add
-      .text(0, -24, '', {
+      .text(0, -20, '', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '19px',
         align: 'center',
         lineSpacing: 6,
         color: '#4c352b',
-        wordWrap: { width: 490 }
+        wordWrap: { width: 486 }
       })
       .setOrigin(0.5);
 
-    const primaryBg = scene.add
-      .rectangle(0, 74, 260, 54, 0x7ac12b)
-      .setStrokeStyle(4, 0x2a1d17)
-      .setInteractive({ useHandCursor: true });
-    this.primaryBtnLabel = scene.add
-      .text(0, 74, 'Resume', {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: '#ffffff'
-      })
-      .setOrigin(0.5);
-
-    attachButtonFeedback(
-      scene,
-      primaryBg,
-      () => {
-        if (this.mode === 'pause') {
-          callbacks.onResume();
-        } else if (this.mode === 'result-win') {
-          callbacks.onNextLevel();
-        } else {
-          callbacks.onRestart();
-        }
-      },
-      { isReducedMotion: () => this.reducedMotion }
-    );
-
-    this.restartBg = scene.add
-      .rectangle(-95, 144, 160, 44, 0xf9c823)
-      .setStrokeStyle(4, 0x2a1d17)
-      .setInteractive({ useHandCursor: true });
-    this.restartLabel = scene.add
-      .text(-95, 144, 'Restart', {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '20px',
-        fontStyle: 'bold',
-        color: '#2a1d17'
-      })
-      .setOrigin(0.5);
-    attachButtonFeedback(scene, this.restartBg, callbacks.onRestart, {
-      isReducedMotion: () => this.reducedMotion
+    const primaryBtn = this.buildPillButton(0, 74, 260, 54, 0x7ac12b, 'Resume', '24px', '#ffffff', () => {
+      if (this.mode === 'pause') {
+        callbacks.onResume();
+      } else if (this.mode === 'result-win') {
+        callbacks.onNextLevel();
+      } else {
+        callbacks.onRestart();
+      }
     });
+    this.primaryBtnLabel = primaryBtn.label;
 
-    this.homeBg = scene.add
-      .rectangle(95, 144, 160, 44, 0xf6b2c6)
-      .setStrokeStyle(4, 0x2a1d17)
-      .setInteractive({ useHandCursor: true });
-    this.homeLabel = scene.add
-      .text(95, 144, 'Home', {
-        fontFamily: 'system-ui, sans-serif',
-        fontSize: '20px',
-        fontStyle: 'bold',
-        color: '#2a1d17'
-      })
-      .setOrigin(0.5);
-    attachButtonFeedback(scene, this.homeBg, callbacks.onHome, {
-      isReducedMotion: () => this.reducedMotion
-    });
+    const restartBtn = this.buildPillButton(-95, 144, 160, 44, 0xf9c823, 'Restart', '20px', '#2a1d17', callbacks.onRestart);
+    this.restartGroup = restartBtn.group;
+    this.restartLabel = restartBtn.label;
 
-    this.container.add([
-      backdrop,
-      this.card,
-      this.titleText,
-      ...this.starIcons,
-      this.detailText,
-      primaryBg,
-      this.primaryBtnLabel,
-      this.restartBg,
-      this.restartLabel,
-      this.homeBg,
-      this.homeLabel
-    ]);
+    const homeBtn = this.buildPillButton(95, 144, 160, 44, 0xf6b2c6, 'Home', '20px', '#2a1d17', callbacks.onHome);
+    this.homeGroup = homeBtn.group;
+
+    this.cardGroup.add([cardG, this.titleText, ...this.starIcons, this.detailText]);
+    this.container.add([backdrop, this.cardGroup, primaryBtn.group, this.restartGroup, this.homeGroup]);
   }
 
   setReducedMotion(enabled: boolean): void {
@@ -153,10 +112,8 @@ export class ResultAndPauseOverlay {
     this.setStarsVisible(false, 0);
     this.detailText.setText('Simulation frozen. Resume or restart anytime.');
     this.primaryBtnLabel.setText('Resume');
-    this.restartBg.setVisible(true);
-    this.restartLabel.setVisible(true);
-    this.homeBg.setX(95);
-    this.homeLabel.setX(95);
+    this.restartGroup.setVisible(true);
+    this.homeGroup.setX(95);
     this.revealContainer();
   }
 
@@ -171,10 +128,9 @@ export class ResultAndPauseOverlay {
       this.titleText.setText('BULLSEYE!');
       this.setStarsVisible(true, result.starsEarned);
       this.primaryBtnLabel.setText('Next Level');
-      this.restartBg.setVisible(true);
-      this.restartLabel.setText('Replay').setVisible(true);
-      this.homeBg.setX(95);
-      this.homeLabel.setX(95);
+      this.restartLabel.setText('Replay');
+      this.restartGroup.setVisible(true);
+      this.homeGroup.setX(95);
       this.renderWinDetail(result, attempts, reward);
     } else {
       this.mode = 'result-miss';
@@ -186,25 +142,65 @@ export class ResultAndPauseOverlay {
       this.titleText.setText('SPLASH MISS!');
       this.detailText.setText(hint);
       this.primaryBtnLabel.setText('Try Again');
-      this.restartBg.setVisible(false);
-      this.restartLabel.setVisible(false);
-      this.homeBg.setX(0);
-      this.homeLabel.setX(0);
+      this.restartGroup.setVisible(false);
+      this.homeGroup.setX(0);
     }
     this.revealContainer();
   }
 
   hide(): void {
     this.mode = 'hidden';
-    this.scene.tweens.killTweensOf(this.container);
+    this.scene.tweens.killTweensOf(this.cardGroup);
     this.container.setVisible(false);
   }
 
-  private renderWinDetail(
-    result: AttemptResult,
-    attempts: number,
-    reward?: RewardDisplayData
-  ): void {
+  private buildPillButton(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    fillColor: number,
+    text: string,
+    fontSize: string,
+    textColor: string,
+    onClick: () => void
+  ): { group: Phaser.GameObjects.Container; label: Phaser.GameObjects.Text } {
+    const group = this.scene.add.container(x, y);
+    const gfx = this.scene.add.graphics();
+    const r = Math.floor(height / 2);
+    gfx.fillStyle(OUTLINE, 0.2);
+    gfx.fillRoundedRect(-width / 2, -height / 2 + 3, width, height, r);
+    gfx.lineStyle(2.5, OUTLINE, 1);
+    gfx.fillStyle(fillColor, 1);
+    gfx.fillRoundedRect(-width / 2, -height / 2, width, height, r);
+    gfx.strokeRoundedRect(-width / 2, -height / 2, width, height, r);
+    gfx.fillStyle(0xffffff, 0.35);
+    gfx.fillRoundedRect(-width / 2 + 8, -height / 2 + 4, width - 16, Math.max(8, height * 0.34), r / 2);
+
+    const label = this.scene.add
+      .text(0, 0, text, {
+        fontFamily: 'system-ui, sans-serif',
+        fontSize,
+        fontStyle: 'bold',
+        color: textColor
+      })
+      .setOrigin(0.5);
+
+    const hit = this.scene.add
+      .rectangle(0, 0, width, height, 0x000000, 0)
+      .setInteractive({ useHandCursor: true });
+
+    attachButtonFeedback(this.scene, group, onClick, { isReducedMotion: () => this.reducedMotion });
+    hit.on('pointerover', () => { group.emit('pointerover'); });
+    hit.on('pointerout', () => { group.emit('pointerout'); });
+    hit.on('pointerdown', () => { group.emit('pointerdown'); });
+    hit.on('pointerup', () => { group.emit('pointerup'); });
+
+    group.add([gfx, label, hit]);
+    return { group, label };
+  }
+
+  private renderWinDetail(result: AttemptResult, attempts: number, reward?: RewardDisplayData): void {
     const header = `Stars: ${String(result.starsEarned)}/3  •  Accuracy: ${String(result.accuracyPct)}%  •  Tries: ${String(attempts)}`;
     if (reward === undefined) {
       this.detailText.setText(header);
@@ -229,7 +225,6 @@ export class ResultAndPauseOverlay {
       this.detailText.setText(formatText(b.totalCoins));
       return;
     }
-
     const counter = { val: 0 };
     this.detailText.setText(formatText(0));
     this.scene.tweens.add({
@@ -238,14 +233,10 @@ export class ResultAndPauseOverlay {
       duration: ANIMATION_CONFIG.coinCountUpMs,
       ease: 'Quad.easeOut',
       onUpdate: () => {
-        if (this.mode === 'result-win') {
-          this.detailText.setText(formatText(Math.round(counter.val)));
-        }
+        if (this.mode === 'result-win') { this.detailText.setText(formatText(Math.round(counter.val))); }
       },
       onComplete: () => {
-        if (this.mode === 'result-win') {
-          this.detailText.setText(formatText(b.totalCoins));
-        }
+        if (this.mode === 'result-win') { this.detailText.setText(formatText(b.totalCoins)); }
       }
     });
   }
@@ -253,11 +244,9 @@ export class ResultAndPauseOverlay {
   private setStarsVisible(visible: boolean, earned: number): void {
     this.starIcons.forEach((star, idx) => {
       star.setVisible(visible);
-      if (!visible) {
-        return;
-      }
+      if (!visible) { return; }
       const lit = idx < earned;
-      paintStarGraphics(star, -44 + idx * 44, -104, 15, lit ? 0xf9c823 : 0xc9b6ab);
+      paintStarGraphics(star, -44 + idx * 44, -98, 15, lit ? 0xf9c823 : 0xc9b6ab);
       if (lit && !this.reducedMotion) {
         star.setScale(0.4);
         this.scene.tweens.add({
@@ -267,22 +256,20 @@ export class ResultAndPauseOverlay {
           delay: idx * ANIMATION_CONFIG.starRevealStaggerMs,
           ease: 'Back.easeOut'
         });
-      } else {
-        star.setScale(1);
-      }
+      } else { star.setScale(1); }
     });
   }
 
   private revealContainer(): void {
     this.container.setVisible(true).setScale(1).setAlpha(1);
     if (this.reducedMotion) {
-      this.card.setScale(1);
+      this.cardGroup.setScale(1);
       return;
     }
-    this.scene.tweens.killTweensOf(this.card);
-    this.card.setScale(0.94);
+    this.scene.tweens.killTweensOf(this.cardGroup);
+    this.cardGroup.setScale(0.94);
     this.scene.tweens.add({
-      targets: this.card,
+      targets: this.cardGroup,
       scale: 1,
       duration: ANIMATION_CONFIG.overlayPopMs,
       ease: 'Back.easeOut'

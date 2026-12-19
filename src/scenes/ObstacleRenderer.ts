@@ -21,7 +21,7 @@ export function renderToiletPedestal(
 ): void {
   const g = scene.add.graphics();
   g.fillStyle(0xb8cfb3, 1);
-  g.lineStyle(4, 0x2a1d17, 1);
+  g.lineStyle(2.5, 0x6d564c, 1);
   g.fillRoundedRect(centerX - width / 2, topY - 8, width, floorY - topY + 10, 8);
   g.strokeRoundedRect(centerX - width / 2, topY - 8, width, floorY - topY + 10, 8);
 }
@@ -38,7 +38,7 @@ export function renderProceduralObstacles(scene: Phaser.Scene, level: LevelDefin
     }
     const fill = i % 2 === 0 ? 0x84a282 : 0xc48b5c;
     g.fillStyle(fill, 1);
-    g.lineStyle(4, 0x2a1d17, 1);
+    g.lineStyle(2.5, 0x6d564c, 1);
     g.fillRoundedRect(obs.x, obs.y, obs.width, obs.height, 8);
     g.strokeRoundedRect(obs.x, obs.y, obs.width, obs.height, 8);
   }
@@ -54,7 +54,7 @@ export function renderBounceSurfaces(scene: Phaser.Scene, level: LevelDefinition
     const container = scene.add.container(cx, cy).setDepth(6);
     const body = scene.add
       .rectangle(0, 0, surf.rect.width, surf.rect.height, 0x7ac12b)
-      .setStrokeStyle(3, 0x2a1d17);
+      .setStrokeStyle(2.5, 0x6d564c);
     const stripe = scene.add.rectangle(0, -surf.rect.height / 2 + 5, Math.max(8, surf.rect.width - 12), 5, 0xf9c823);
     container.add([body, stripe]);
 
@@ -84,8 +84,8 @@ export function createMovingObstacleSprites(
   return specs.map((spec) => {
     const r = evaluateMovingObstacleRect(spec, 0);
     const container = scene.add.container(r.x + r.width / 2, r.y + r.height / 2).setDepth(6);
-    const rect = scene.add.rectangle(0, 0, r.width, r.height, 0xf6b2c6).setStrokeStyle(4, 0x2a1d17);
-    const badge = scene.add.circle(0, 0, 5, 0xf9c823).setStrokeStyle(2, 0x2a1d17);
+    const rect = scene.add.rectangle(0, 0, r.width, r.height, 0xf6b2c6).setStrokeStyle(2.5, 0x6d564c);
+    const badge = scene.add.circle(0, 0, 5, 0xf9c823).setStrokeStyle(1.5, 0x6d564c);
     container.add([rect, badge]);
     return { spec, container };
   });

@@ -1,6 +1,6 @@
 import type Phaser from 'phaser';
 
-const OUTLINE_COLOR = 0x2a1d17;
+const OUTLINE_COLOR = 0x6d564c;
 
 /**
  * Draws a crisp vector Pause icon (||) without platform text glyphs.

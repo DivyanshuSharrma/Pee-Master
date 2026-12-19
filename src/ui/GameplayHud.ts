@@ -51,7 +51,7 @@ export class GameplayHud {
     this.muteText = this.buildMuteButton();
     this.windBg = this.scene.add
       .rectangle(866, 42, 168, 46, 0xb8cfb3)
-      .setStrokeStyle(4, 0x2a1d17)
+      .setStrokeStyle(2.5, 0x6d564c)
       .setVisible(false);
     this.windText = this.scene.add
       .text(852, 42, '', {
@@ -68,6 +68,7 @@ export class GameplayHud {
       x: 225,
       y: 646,
       label: 'Angle',
+      iconKind: 'angle',
       fillColor: 0x7ac12b,
       min: GAMEPLAY_CONFIG.angleMinDeg,
       max: GAMEPLAY_CONFIG.angleMaxDeg,
@@ -85,6 +86,7 @@ export class GameplayHud {
       x: 1055,
       y: 646,
       label: 'Pressure',
+      iconKind: 'pressure',
       fillColor: 0xf06292,
       min: GAMEPLAY_CONFIG.pressureMinPct,
       max: GAMEPLAY_CONFIG.pressureMaxPct,
@@ -143,9 +145,16 @@ export class GameplayHud {
   }
 
   private buildTopBar(levelId: number): void {
+    const g = this.scene.add.graphics();
+    g.lineStyle(2.5, 0x6d564c, 1);
+    // Rounded Pause button
+    g.fillStyle(0x7ac12b, 1);
+    g.fillRoundedRect(20, 16, 56, 52, 16);
+    g.strokeRoundedRect(20, 16, 56, 52, 16);
+    g.fillStyle(0xffffff, 0.32);
+    g.fillRoundedRect(26, 20, 44, 14, 7);
     const pauseBg = this.scene.add
-      .rectangle(48, 42, 56, 52, 0x7ac12b)
-      .setStrokeStyle(4, 0x2a1d17)
+      .rectangle(48, 42, 56, 52, 0x000000, 0)
       .setInteractive({ useHandCursor: true });
     drawPauseIcon(this.scene, 48, 42, 0xffffff);
     attachButtonFeedback(this.scene, pauseBg, () => {
@@ -155,7 +164,10 @@ export class GameplayHud {
     const miniLogo = this.scene.add.image(154, 46, 'brand-logo');
     miniLogo.setScale(0.255);
 
-    this.scene.add.rectangle(640, 44, 210, 62, 0xfff8f2).setStrokeStyle(4, 0x2a1d17);
+    // Rounded Level + Stars pill
+    g.fillStyle(0xfff8f2, 1);
+    g.fillRoundedRect(535, 13, 210, 62, 20);
+    g.strokeRoundedRect(535, 13, 210, 62, 20);
     this.scene.add
       .text(640, 29, `Level ${String(levelId)}`, {
         fontFamily: 'system-ui, sans-serif',
@@ -172,7 +184,11 @@ export class GameplayHud {
   }
 
   private buildAttemptsBadge(): Phaser.GameObjects.Text {
-    this.scene.add.rectangle(1038, 42, 130, 46, 0xfff8f2).setStrokeStyle(4, 0x2a1d17);
+    const g = this.scene.add.graphics();
+    g.lineStyle(2.5, 0x6d564c, 1);
+    g.fillStyle(0xfff8f2, 1);
+    g.fillRoundedRect(973, 19, 130, 46, 23);
+    g.strokeRoundedRect(973, 19, 130, 46, 23);
     return this.scene.add
       .text(1038, 42, 'Tries: 0', {
         fontFamily: 'system-ui, sans-serif',
@@ -184,9 +200,13 @@ export class GameplayHud {
   }
 
   private buildMuteButton(): Phaser.GameObjects.Text {
+    const g = this.scene.add.graphics();
+    g.lineStyle(2.5, 0x6d564c, 1);
+    g.fillStyle(0xf6b2c6, 1);
+    g.fillRoundedRect(1122, 19, 132, 46, 23);
+    g.strokeRoundedRect(1122, 19, 132, 46, 23);
     const bg = this.scene.add
-      .rectangle(1188, 42, 132, 46, 0xf6b2c6)
-      .setStrokeStyle(4, 0x2a1d17)
+      .rectangle(1188, 42, 132, 46, 0x000000, 0)
       .setInteractive({ useHandCursor: true });
     const label = this.scene.add
       .text(1188, 42, 'SFX: ON', {
@@ -206,17 +226,18 @@ export class GameplayHud {
     const container = this.scene.add.container(x, y);
     const outer = this.scene.add
       .circle(0, 0, 74, 0xffffff)
-      .setStrokeStyle(5, 0x2a1d17)
+      .setStrokeStyle(3, 0x6d564c)
       .setInteractive({ useHandCursor: true });
-    const inner = this.scene.add.circle(0, 0, 64, 0x7ac12b).setStrokeStyle(4, 0x2a1d17);
+    const inner = this.scene.add.circle(0, 0, 64, 0x7ac12b).setStrokeStyle(2.5, 0x6d564c);
+    const gloss = this.scene.add.ellipse(0, -34, 86, 28, 0xffffff, 0.25);
     const label = this.scene.add
       .text(0, 14, 'SHOOT!', {
         fontFamily: 'system-ui, sans-serif',
         fontSize: '26px',
         fontStyle: 'bold',
         color: '#ffffff',
-        stroke: '#2a1d17',
-        strokeThickness: 5
+        stroke: '#5c463c',
+        strokeThickness: 4
       })
       .setOrigin(0.5);
     const icon = drawTargetIcon(this.scene, 0, -24, 0xffffff);
@@ -230,7 +251,7 @@ export class GameplayHud {
       { isEnabled: () => this.interactiveEnabled }
     );
 
-    container.add([outer, inner, icon, label]);
+    container.add([outer, inner, gloss, icon, label]);
     return container;
   }
 }

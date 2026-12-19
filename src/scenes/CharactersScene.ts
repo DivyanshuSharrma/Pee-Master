@@ -36,9 +36,20 @@ export class CharactersScene extends Phaser.Scene {
     renderBathroomBackdrop(this);
     this.particles = new ParticlePool(this);
 
+    const headerG = this.add.graphics();
+    headerG.lineStyle(2.5, 0x6d564c, 1);
+    headerG.fillStyle(0xf6b2c6, 1);
+    headerG.fillRoundedRect(30, 21, 132, 50, 25);
+    headerG.strokeRoundedRect(30, 21, 132, 50, 25);
+    headerG.fillStyle(0xfefaf3, 1);
+    headerG.fillRoundedRect(500, 18, 280, 56, 28);
+    headerG.strokeRoundedRect(500, 18, 280, 56, 28);
+    headerG.fillStyle(0xf9c823, 1);
+    headerG.fillRoundedRect(1052, 21, 200, 50, 25);
+    headerG.strokeRoundedRect(1052, 21, 200, 50, 25);
+
     const backBg = this.add
-      .rectangle(96, 46, 132, 50, 0xf6b2c6)
-      .setStrokeStyle(4, 0x2a1d17)
+      .rectangle(96, 46, 132, 50, 0x000000, 0)
       .setInteractive({ useHandCursor: true });
     this.add
       .text(96, 46, '← Back', {
@@ -53,7 +64,6 @@ export class CharactersScene extends Phaser.Scene {
       this.scene.start('MenuScene');
     });
 
-    this.add.rectangle(640, 46, 280, 56, 0xfefaf3).setStrokeStyle(4, 0x2a1d17);
     this.add
       .text(640, 46, 'CHARACTERS', {
         fontFamily: 'system-ui, sans-serif',
@@ -63,7 +73,6 @@ export class CharactersScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    this.add.rectangle(1152, 46, 200, 50, 0xf9c823).setStrokeStyle(4, 0x2a1d17);
     this.walletText = this.add
       .text(1152, 46, 'Coins: 0', {
         fontFamily: 'system-ui, sans-serif',

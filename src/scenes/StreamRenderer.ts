@@ -33,13 +33,18 @@ export class StreamRenderer {
     this.previewGraphics.clear();
     const total = Math.max(1, points.length - 1);
     for (let i = 1; i < points.length; i += 1) {
+      const prev = points[i - 1];
       const pt = points[i];
       if (pt === undefined) {
         continue;
       }
+      const alpha = Math.max(0.45, 0.96 - (i / total) * 0.35);
+      if (prev !== undefined) {
+        this.previewGraphics.lineStyle(4, 0xf9c823, alpha * 0.65);
+        this.previewGraphics.lineBetween(prev.x, prev.y, pt.x, pt.y);
+      }
       const pulse = this.reducedMotion ? 0 : Math.sin(phaseTimeMs * 0.008 - i * 0.45) * 1.1;
       const radius = Math.max(4, 7.5 - (i / total) * 2 + pulse);
-      const alpha = Math.max(0.45, 0.96 - (i / total) * 0.35);
       this.previewGraphics.fillStyle(0xf9c823, alpha);
       this.previewGraphics.lineStyle(2.5, 0xffffff, alpha);
       this.previewGraphics.fillCircle(pt.x, pt.y, radius);

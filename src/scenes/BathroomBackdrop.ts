@@ -43,7 +43,7 @@ export function renderBathroomBackdrop(scene: Phaser.Scene): void {
 
   // Hanging vine leaves
   g.fillStyle(0x7ac12b, 1);
-  g.lineStyle(3, 0x2a1d17, 1);
+  g.lineStyle(2, 0x8c7368, 0.85);
   const vineSpots = [
     [325, 45],
     [345, 72],
@@ -58,15 +58,19 @@ export function renderBathroomBackdrop(scene: Phaser.Scene): void {
 
   // Left wooden shelf & rubber ducky
   g.fillStyle(0xc48b5c, 1);
-  g.lineStyle(3, 0x2a1d17, 1);
+  g.lineStyle(2, 0x8c7368, 0.85);
   g.fillRoundedRect(28, 162, 145, 16, 6);
   g.strokeRoundedRect(28, 162, 145, 16, 6);
   g.fillStyle(0x9fb8e8, 1);
   g.fillRoundedRect(40, 140, 64, 22, 8);
   g.strokeRoundedRect(40, 140, 64, 22, 8);
   g.fillStyle(0xf9c823, 1);
-  g.fillCircle(132, 146, 14);
-  g.strokeCircle(132, 146, 14);
+  g.fillEllipse(132, 148, 30, 22);
+  g.strokeEllipse(132, 148, 30, 22);
+  g.fillCircle(124, 134, 11);
+  g.strokeCircle(124, 134, 11);
+  g.fillStyle(0x2a1d17, 1);
+  g.fillCircle(120, 132, 2);
 
   // Pink towel rack
   g.fillStyle(0xc48b5c, 1);
@@ -78,17 +82,46 @@ export function renderBathroomBackdrop(scene: Phaser.Scene): void {
 
   // Framed ducky picture on right-center wall
   g.fillStyle(0xc48b5c, 1);
-  g.fillRoundedRect(790, 132, 92, 96, 6);
-  g.strokeRoundedRect(790, 132, 92, 96, 6);
+  g.fillRoundedRect(790, 132, 92, 96, 8);
+  g.strokeRoundedRect(790, 132, 92, 96, 8);
   g.fillStyle(0xfff8f2, 1);
-  g.fillRect(802, 144, 68, 72);
+  g.fillRoundedRect(800, 142, 72, 76, 4);
   g.fillStyle(0xf9c823, 1);
-  g.fillCircle(836, 182, 16);
-  g.strokeCircle(836, 182, 16);
+  g.fillEllipse(838, 192, 34, 24);
+  g.strokeEllipse(838, 192, 34, 24);
+  g.fillCircle(830, 174, 12);
+  g.strokeCircle(830, 174, 12);
+  g.fillStyle(0xf06292, 1);
+  g.fillTriangle(818, 172, 810, 176, 818, 180);
+  g.fillStyle(0x2a1d17, 1);
+  g.fillCircle(826, 172, 2);
+
+  // Upper-right shelf + potted plant & far-right toilet paper roll
+  g.fillStyle(0xc48b5c, 1);
+  g.fillRoundedRect(1148, 184, 128, 14, 6);
+  g.strokeRoundedRect(1148, 184, 128, 14, 6);
+  g.fillStyle(0xd99b66, 1);
+  g.fillRoundedRect(1188, 152, 44, 32, 6);
+  g.strokeRoundedRect(1188, 152, 44, 32, 6);
+  g.fillStyle(0x7ac12b, 1);
+  g.fillEllipse(1188, 134, 36, 18);
+  g.strokeEllipse(1188, 134, 36, 18);
+  g.fillEllipse(1228, 134, 36, 18);
+  g.strokeEllipse(1228, 134, 36, 18);
+  g.fillEllipse(1210, 118, 22, 32);
+  g.strokeEllipse(1210, 118, 22, 32);
+
+  // Toilet paper roll on far right wall
+  g.fillStyle(0xfefaf3, 1);
+  g.fillRoundedRect(1216, 404, 42, 48, 8);
+  g.strokeRoundedRect(1216, 404, 42, 48, 8);
+  g.fillStyle(0xe8d7cc, 1);
+  g.fillCircle(1237, 420, 7);
+  g.strokeCircle(1237, 420, 7);
 
   // Pink bath mat in open floor area (clear of bottom HUD cards)
   g.fillStyle(0xf6b2c6, 1);
-  g.lineStyle(3, 0x2a1d17, 0.75);
+  g.lineStyle(2, 0x8c7368, 0.7);
   g.fillRoundedRect(442, floorY + 8, 118, 24, 12);
   g.strokeRoundedRect(442, floorY + 8, 118, 24, 12);
 }

@@ -153,11 +153,11 @@ export function buildCartoonCharacter(
 function buildCartoonToilet(scene: Phaser.Scene, x: number, y: number): Phaser.GameObjects.Container {
   const container = scene.add.container(x, y);
   const g = scene.add.graphics();
-  const outline = 0x2a1d17;
+  const outline = 0x6d564c;
 
   g.fillStyle(0xd9baa7, 0.7);
   g.fillEllipse(6, 4, 156, 24);
-  g.lineStyle(4, outline, 1);
+  g.lineStyle(2.5, outline, 1);
   g.fillStyle(0xfdf5f3, 1);
   g.fillRoundedRect(-44, -102, 88, 102, 18);
   g.strokeRoundedRect(-44, -102, 88, 102, 18);
@@ -172,7 +172,7 @@ function buildCartoonToilet(scene: Phaser.Scene, x: number, y: number): Phaser.G
   g.strokeCircle(14, -206, 18);
   g.fillCircle(42, -204, 17);
   g.strokeCircle(42, -204, 17);
-  g.fillStyle(outline, 1);
+  g.fillStyle(0x4c352b, 1);
   g.fillCircle(12, -206, 6);
   g.fillCircle(40, -204, 6);
   g.fillStyle(0xc84b4b, 1);
