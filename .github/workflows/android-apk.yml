@@ -15,10 +15,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Setup Java 21
@@ -28,11 +28,19 @@ jobs:
           java-version: '21'
           cache: 'gradle'
 
-      - name: Accept Android SDK Licenses & Prepare SDK 37
+      - name: Accept Android SDK Licenses & Install Platform SDK
         run: |
           SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-37" || "$SDKMANAGER" --channel=2 "platforms;android-37" || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-37" \
+            || "$SDKMANAGER" --channel=2 "platform-tools" "platforms;android-37" \
+            || "$SDKMANAGER" --channel=3 "platform-tools" "platforms;android-37" \
+            || true
+          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
+            echo "platforms;android-37 unavailable; falling back to android-36"
+            "$SDKMANAGER" "platform-tools" "platforms;android-36"
+            sed -i 's/compileSdkVersion = 37/compileSdkVersion = 36/; s/targetSdkVersion = 37/targetSdkVersion = 36/' android/variables.gradle
+          fi
 
       - name: Install dependencies
         run: npm ci
