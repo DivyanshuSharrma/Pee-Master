@@ -1,0 +1,32 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+*.tsbuildinfo
+
+# Environment & secrets (never commit signing keys)
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+
+# Android generated build & synced web assets
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/res/xml/config.xml
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.qodo/
+.vscode/
+.idea/
