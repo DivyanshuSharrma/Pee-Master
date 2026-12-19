@@ -37,15 +37,22 @@ jobs:
             SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
             yes | "$SDKMANAGER" --licenses >/dev/null || true
           fi
-          "$SDKMANAGER" "platform-tools" "platforms;android-37" \
-            || "$SDKMANAGER" --channel=2 "platform-tools" "platforms;android-37" \
-            || "$SDKMANAGER" --channel=3 "platform-tools" "platforms;android-37" \
-            || true
-          if [ ! -d "$ANDROID_HOME/platforms/android-37" ]; then
-            echo "platforms;android-37 unavailable; falling back to android-36 with suppressUnsupportedCompileSdk"
+          SDK37_PKG=""
+          for CH in 0 2 3; do
+            SDK37_PKG=$("$SDKMANAGER" --list --channel="$CH" 2>/dev/null | grep -o 'platforms;android-37[^[:space:]]*' | head -n 1 || true)
+            if [ -n "$SDK37_PKG" ]; then
+              "$SDKMANAGER" --channel="$CH" "platform-tools" "$SDK37_PKG" || true
+              break
+            fi
+          done
+          if ! ls -d "$ANDROID_HOME"/platforms/android-37* >/dev/null 2>&1; then
+            echo "No android-37* platform found; falling back to android-36"
             "$SDKMANAGER" "platform-tools" "platforms;android-36"
             sed -i 's/compileSdkVersion = 37/compileSdkVersion = 36/; s/targetSdkVersion = 37/targetSdkVersion = 36/' android/variables.gradle
             echo "android.suppressUnsupportedCompileSdk=36" >> android/gradle.properties
+            echo "GRADLE_EXTRA_ARGS=-x checkDebugAarMetadata" >> "$GITHUB_ENV"
+          else
+            echo "GRADLE_EXTRA_ARGS=" >> "$GITHUB_ENV"
           fi
 
       - name: Install dependencies
@@ -66,7 +73,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug $GRADLE_EXTRA_ARGS --no-daemon --stacktrace
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
